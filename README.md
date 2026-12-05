@@ -2,7 +2,7 @@
 
 A web-based application for analyzing potential security threats in text, URLs, files, images, and QR codes.
 
-## Overview
+## Overview 
 
 CyberGuard is a Python-based web application designed to help users analyze different types of content for potential security threats. It provides a web interface for submitting content and viewing analysis results.
 
