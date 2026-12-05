@@ -1,0 +1,828 @@
+{% extends "base.html" %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Profile Information -->
+        <div class="col-md-4">
+            <div class="card h-100 animate__animated animate__fadeIn">
+                <div class="card-header">
+                    <h3 class="mb-0">Profile Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="profile-card">
+                        <div class="profile-header text-center mb-4">
+                            <div class="profile-avatar">
+                                <i class="fas fa-user-circle fa-4x text-primary"></i>
+                            </div>
+                            <h4 class="mb-0">{{ current_user.username }}</h4>
+                            <p class="text-muted">{{ current_user.email }}</p>
+                        </div>
+                        
+                        <div class="profile-fields">
+                            <div class="form-group mb-3">
+                                <label class="d-flex justify-content-between align-items-center">
+                                    Username
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editUsername">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                </label>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label class="d-flex justify-content-between align-items-center">
+                                    Email
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEmail">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                </label>
+                            </div>
+                            
+                            <div class="form-group mb-3">
+                                <label class="d-flex justify-content-between align-items-center">
+                                    Password
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editPassword">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </button>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Support & FAQ Section -->
+        <div class="col-md-8">
+            <!-- Chat Support Card -->
+            <div class="card mb-4 animate__animated animate__fadeIn">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-comments me-2"></i>Chat Support</h4>
+                    <div class="chat-status">
+                        <span class="badge bg-success">Online</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="chat-container" style="height: 300px; overflow-y: auto;" id="chatMessages">
+                        <!-- Messages will appear here -->
+                        <div class="p-3">
+                            <div class="text-center text-muted small">Chat with our support bot</div>
+                        </div>
+                    </div>
+                    <div class="p-3 border-top">
+                        <form id="chatForm" class="d-flex" onsubmit="event.preventDefault(); sendMessage();">
+                            <input type="text" class="form-control me-2" id="chatInput" placeholder="Type your message..." required>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FAQ Section -->
+            <div class="card animate__animated animate__fadeIn">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-question-circle me-2"></i>Frequently Asked Questions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSpam">
+                                    How do I detect spam?
+                                </button>
+                            </h2>
+                            <div id="faqSpam" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>Spam can be detected by looking for these signs:</p>
+                                    <ul class="faq-points">
+                                        <li>Generic greetings like "Dear User" instead of your name</li>
+                                        <li>Urgent requests for personal information</li>
+                                        <li>Poor grammar and spelling mistakes</li>
+                                        <li>Suspicious email addresses or links</li>
+                                        <li>Unexpected attachments</li>
+                                    </ul>
+                                    <button class="btn btn-outline-primary btn-sm mt-2" onclick="handleChatMessage('How do I detect spam?')">
+                                        <i class="fas fa-comments me-1"></i> Ask in Chat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqPhishing">
+                                    What is phishing?
+                                </button>
+                            </h2>
+                            <div id="faqPhishing" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>Phishing is a type of cyber attack where attackers try to trick you into revealing sensitive information.</p>
+                                    <ul class="faq-points">
+                                        <li>Be cautious of emails asking for personal information</li>
+                                        <li>Check the sender's email address carefully</li>
+                                        <li>Hover over links to see the actual URL before clicking</li>
+                                        <li>Look for HTTPS and padlock icon in the address bar</li>
+                                        <li>Never enter credentials on suspicious websites</li>
+                                    </ul>
+                                    <button class="btn btn-outline-primary btn-sm mt-2" onclick="handleChatMessage('What is phishing?')">
+                                        <i class="fas fa-comments me-1"></i> Ask in Chat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqMalware">
+                                    How to stay safe from malware?
+                                </button>
+                            </h2>
+                            <div id="faqMalware" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    <p>Protect yourself from malware with these tips:</p>
+                                    <ul class="faq-points">
+                                        <li>Keep your operating system and software updated</li>
+                                        <li>Use reputable antivirus software</li>
+                                        <li>Be cautious with email attachments and downloads</li>
+                                        <li>Regularly back up your important files</li>
+                                        <li>Avoid using public Wi-Fi for sensitive transactions</li>
+                                    </ul>
+                                    <button class="btn btn-outline-primary btn-sm mt-2" onclick="handleChatMessage('How to stay safe from malware?')">
+                                        <i class="fas fa-comments me-1"></i> Ask in Chat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    </div>
+
+    <!-- Threat History Link Card -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card animate__animated animate__fadeIn">
+                <div class="card-body text-center">
+                    <h5><i class="fas fa-shield-alt text-primary me-2"></i> Threat History</h5>
+                    <p class="text-muted">Your threat history is now available on the dashboard for better visibility and management.</p>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary mt-2">
+                        <i class="fas fa-external-link-alt me-1"></i> View Threat History on Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- Help & Support Section -->
+            <div class="card mt-4 animate__animated animate__fadeIn">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="fas fa-life-ring me-2"></i>Help & Support</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-envelope me-2"></i>Contact Us</h5>
+                            <p>Our support team is here to help you with any questions or issues.</p>
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas fa-headset me-2"></i>
+                                    <strong>Support Team:</strong>
+                                    <ul class="list-unstyled ms-4 mt-2">
+                                        <li class="mb-2">
+                                            <i class="fas fa-user-tie me-2"></i>
+                                            <span class="me-2">Krithik:</span>
+                                            <a href="mailto:krithikrc.24@gmail.com">krithikrc.24@gmail.com</a>
+                                            <button class="btn btn-sm btn-outline-secondary ms-2 btn-sm" onclick="copyEmail('krithikrc.24@gmail.com')">
+                                                <i class="far fa-copy"></i>
+                                            </button>
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-user-tie me-2"></i>
+                                            <span class="me-2">Sree Kiran:</span>
+                                            <a href="mailto:sreekiranreddy05@gmail.com">sreekiranreddy05@gmail.com</a>
+                                            <button class="btn btn-sm btn-outline-secondary ms-2 btn-sm" onclick="copyEmail('sreekiranreddy05@gmail.com')">
+                                                <i class="far fa-copy"></i>
+                                            </button>
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-user-tie me-2"></i>
+                                            <span class="me-2">Vasanth Babu:</span>
+                                            <a href="mailto:gvasanthbabu9@gmail.com">gvasanthbabu9@gmail.com</a>
+                                            <button class="btn btn-sm btn-outline-secondary ms-2 btn-sm" onclick="copyEmail('gvasanthbabu9@gmail.com')">
+                                                <i class="far fa-copy"></i>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </li>
+                                <li class="mb-2">
+                                    <i class="fas fa-headset me-2"></i>
+                                    <strong>Support Hours:</strong> 24/7
+                                </li>
+                                <!-- Emergency contact removed -->
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="fas fa-comment-dots me-2"></i>Submit Feedback</h5>
+                            <p>We value your feedback to improve our services.</p>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#feedbackModal">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                            </button>
+                            
+                            <div class="mt-3">
+                                <h6>Recent Feedback</h6>
+                                <div id="recentFeedback" class="small text-muted">
+                                    <p class="mb-1">No recent feedback yet. Be the first to share your thoughts!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Username Modal -->
+<div class="modal fade" id="editUsername" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Username</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="usernameForm">
+                    <div class="mb-3">
+                        <label class="form-label">Current Username</label>
+                        <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Username</label>
+                        <input type="text" class="form-control" id="newUsername" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Username</label>
+                        <input type="text" class="form-control" id="confirmUsername" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Email Modal -->
+<div class="modal fade" id="editEmail" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Email</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="emailForm">
+                    <div class="mb-3">
+                        <label class="form-label">Current Email</label>
+                        <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Email</label>
+                        <input type="email" class="form-control" id="newEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Email</label>
+                        <input type="email" class="form-control" id="confirmEmail" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Password Modal -->
+<div class="modal fade" id="editPassword" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Password</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="passwordForm">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control" id="currentPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-control" id="newPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Change Password</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Submit Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="feedbackForm">
+                    <div class="mb-3">
+                        <label class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="feedbackSubject" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" id="feedbackMessage" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contact Email (Optional)</label>
+                        <input type="email" class="form-control" id="feedbackEmail">
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Threat Details Modal -->
+<div class="modal fade" id="threatDetails" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Threat Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detailsContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Profile Functions
+function showDetails(threatId) {
+    fetch(`/threat_details/${threatId}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('detailsContent').innerHTML = `
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Analysis Details</h4>
+                        <pre>${JSON.stringify(data.details, null, 2)}</pre>
+                    </div>
+                </div>
+            `;
+            new bootstrap.Modal(document.getElementById('threatDetails')).show();
+        });
+}
+
+function exportHistory(format) {
+    window.location.href = `/export_history?format=${format}`;
+}
+
+// Help & Support Functions
+function copyEmail(email) {
+    navigator.clipboard.writeText(email)
+        .then(() => {
+            alert('Email copied to clipboard!');
+        })
+        .catch(err => {
+            alert('Failed to copy email: ' + err);
+        });
+}
+
+function openFeedbackModal() {
+    new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+}
+
+// FAQ Search Function
+function searchFaq() {
+    const searchTerm = document.getElementById('faqSearch').value.toLowerCase();
+    const faqItems = document.querySelectorAll('.accordion-item');
+    
+    faqItems.forEach(item => {
+        const question = item.querySelector('.accordion-button').textContent.toLowerCase();
+        const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
+        
+        if (question.includes(searchTerm) || answer.includes(searchTerm)) {
+            item.style.display = '';
+            // Open the matching accordion item
+            const collapse = item.querySelector('.accordion-collapse');
+            const button = item.querySelector('.accordion-button');
+            if (collapse && !collapse.classList.contains('show')) {
+                button.click();
+            }
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// Security term definitions and responses
+const securityTerms = {
+    'spam': {
+        definition: 'Unwanted, unsolicited digital communication sent out in bulk.',
+        traps: [
+            'Sending mass emails with misleading subject lines',
+            'Using fake sender addresses to appear legitimate',
+            'Offering too-good-to-be-true deals or prizes',
+            'Including urgent calls to action to create panic',
+            'Hiding unsubscribe links or making them hard to find',
+            'Using popular brand names to gain trust'
+        ],
+        prevention: [
+            'Use CyberGuard\'s email filtering to block known spam sources',
+            'Never respond to or click links in suspicious emails',
+            'Mark unwanted emails as spam to improve filtering',
+            'Use a secondary email for online sign-ups',
+            'Regularly update your email client and security software',
+            'Enable two-factor authentication on all accounts'
+        ]
+    },
+    'malware': {
+        definition: 'Malicious software designed to harm or exploit devices and networks.',
+        traps: [
+            'Disguised as legitimate software or updates',
+            'Bundled with free downloads from untrusted sources',
+            'Hidden in email attachments or links',
+            'Spread through infected USB drives',
+            'Exploiting software vulnerabilities',
+            'Posing as system alerts or security warnings'
+        ],
+        prevention: [
+            'Use CyberGuard\'s real-time protection to detect and block malware',
+            'Keep all software and operating systems updated',
+            'Download software only from official sources',
+            'Be cautious with email attachments and links',
+            'Regularly back up important data',
+            'Use strong, unique passwords for all accounts'
+        ]
+    },
+    'phishing': {
+        definition: 'Fraudulent attempt to obtain sensitive information by disguising as a trustworthy entity.',
+        traps: [
+            'Spoofed emails from banks or trusted companies',
+            'Fake login pages that steal credentials',
+            'Urgent messages requiring immediate action',
+            'Requests for sensitive information via email',
+            'Links to fake websites that look legitimate',
+            'Unexpected attachments or downloads'
+        ],
+        prevention: [
+            'Enable CyberGuard\'s phishing protection in your browser',
+            'Verify sender email addresses carefully',
+            'Hover over links before clicking to see actual URLs',
+            'Never enter credentials on suspicious sites',
+            'Look for HTTPS and padlock icon in address bar',
+            'Use a password manager to avoid entering credentials on fake sites'
+        ]
+    },
+    'ransomware': {
+        definition: 'Malware that encrypts files and demands payment for their release.',
+        traps: [
+            'Infected email attachments',
+            'Compromised software downloads',
+            'Malicious advertising (malvertising)',
+            'Exploiting Remote Desktop Protocol (RDP) vulnerabilities',
+            'Drive-by downloads from compromised websites',
+            'Social engineering to gain initial access'
+        ],
+        prevention: [
+            'Use CyberGuard\'s behavior-based detection to stop ransomware',
+            'Maintain regular, offline backups of critical data',
+            'Keep all systems and software updated',
+            'Be extremely cautious with email attachments',
+            'Disable macros in Office documents',
+            'Use the principle of least privilege for user accounts'
+        ]
+    },
+    'clickjacking': {
+        definition: 'Malicious technique of tricking users into clicking something different from what they perceive.',
+        traps: [
+            'Invisible or transparent layers over legitimate buttons',
+            'Fake video players that install malware',
+            'Deceptive UI elements that perform unwanted actions',
+            'Hidden forms that submit personal information',
+            'Social media scams with fake "like" or "share" buttons',
+            'Invisible frames capturing clicks meant for other elements'
+        ],
+        prevention: [
+            'Enable CyberGuard\'s clickjacking protection',
+            'Keep browsers and plugins updated',
+            'Be cautious when clicking on unfamiliar websites',
+            'Use browser extensions that prevent clickjacking',
+            'Log out of sensitive accounts when not in use',
+            'Be wary of websites with unusual or suspicious behavior'
+        ]
+    },
+    'cyber threat': {
+        definition: 'Any potential malicious act that seeks to damage, disrupt, or gain unauthorized access to systems or data.',
+        traps: [
+            'Social engineering attacks',
+            'Exploiting unpatched vulnerabilities',
+            'Insider threats from compromised accounts',
+            'Distributed Denial of Service (DDoS) attacks',
+            'Man-in-the-Middle (MitM) attacks',
+            'Zero-day exploits'
+        ],
+        prevention: [
+            'Use CyberGuard\'s comprehensive security suite',
+            'Implement strong access controls and authentication',
+            'Regularly update and patch all systems',
+            'Conduct regular security awareness training',
+            'Monitor network traffic for suspicious activity',
+            'Develop and test an incident response plan'
+        ]
+    }
+};
+
+// Chat Support Functions
+function showTypingIndicator() {
+    const chatMessages = document.getElementById('chatMessages');
+    const typingDiv = document.createElement('div');
+    typingDiv.id = 'typingIndicator';
+    typingDiv.className = 'typing-indicator';
+    typingDiv.innerHTML = '<span></span><span></span><span></span>';
+    chatMessages.appendChild(typingDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return typingDiv;
+}
+
+function removeTypingIndicator() {
+    const typingDiv = document.getElementById('typingIndicator');
+    if (typingDiv) {
+        typingDiv.remove();
+    }
+}
+
+function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    
+    if (message) {
+        // Add user message to chat
+        addMessage('You', message, 'user');
+        input.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Check if message matches any security term (case insensitive)
+        const lowerMessage = message.toLowerCase();
+        let response = '';
+        const term = Object.keys(securityTerms).find(term => 
+            lowerMessage.includes(term)
+        );
+
+        // Simulate typing delay
+        setTimeout(() => {
+            removeTypingIndicator();
+            
+            if (term) {
+                const info = securityTerms[term];
+                response = `
+                    <div class="mb-2">${info.definition}</div>
+                    <div class="mb-2"><strong>How they trap users:</strong>
+                        <ul class="mb-2">
+                            ${info.traps.map(trap => `<li>${trap}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="mb-2"><strong>How to stay safe with CyberGuard:</strong>
+                        <ul>
+                            ${info.prevention.map(prev => `<li>${prev}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            } else {
+                response = `Thank you for your message. Our support team will get back to you shortly.<br><br>
+                           <small>Try asking about: ${Object.keys(securityTerms).join(', ')}</small>`;
+            }
+            
+            addMessage('Support', response, 'support');
+        }, 1000);
+    }
+    
+    // Keep focus on input
+    input.focus();
+    return false;
+}
+
+function addMessage(sender, text, type) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `d-flex mb-2 ${type === 'user' ? 'justify-content-end' : 'justify-content-start'}`;
+    
+    const messageContent = document.createElement('div');
+    messageContent.className = `chat-message ${type}-message`;
+    messageContent.innerHTML = `<strong>${sender}:</strong><div class="mt-1">${text}</div>`;
+    
+    messageDiv.appendChild(messageContent);
+    chatMessages.appendChild(messageDiv);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function useSampleQuestion(question) {
+    document.getElementById('userMessage').value = question;
+}
+
+function startNewChat() {
+    if (confirm('Are you sure you want to start a new chat? The current conversation will be cleared.')) {
+        document.getElementById('chatMessages').innerHTML = `
+            <div class="text-center text-muted py-5">
+                <i class="fas fa-comments fa-3x mb-3"></i>
+                <p>Start a new conversation with our support team</p>
+            </div>
+        `;
+    }
+}
+
+// Load recent feedback when the page loads
+function loadRecentFeedback() {
+    fetch('/api/feedback/recent')
+        .then(response => response.json())
+        .then(data => {
+            const feedbackContainer = document.getElementById('recentFeedback');
+            if (data.length > 0) {
+                feedbackContainer.innerHTML = data.map(fb => `
+                    <div class="card mb-2">
+                        <div class="card-body p-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>${fb.subject}</strong>
+                                <small class="text-muted">${new Date(fb.timestamp).toLocaleDateString()}</small>
+                            </div>
+                            <p class="mb-0 small">${fb.message.substring(0, 100)}${fb.message.length > 100 ? '...' : ''}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                feedbackContainer.innerHTML = '<p class="mb-1">No recent feedback yet. Be the first to share your thoughts!</p>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading feedback:', error);
+            document.getElementById('recentFeedback').innerHTML = '<p class="text-danger">Failed to load feedback. Please try again later.</p>';
+        });
+}
+
+// Set progress bar widths and load feedback
+document.addEventListener('DOMContentLoaded', () => {
+    loadRecentFeedback();
+    document.querySelectorAll('.progress-bar').forEach(bar => {
+        const width = bar.getAttribute('data-width');
+        if (width) {
+            bar.style.width = `${width}%`;
+        }
+    });
+});
+
+// Form Submissions
+usernameForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = document.getElementById('newUsername').value;
+    const confirm = document.getElementById('confirmUsername').value;
+    
+    if (username !== confirm) {
+        alert('Username and confirmation do not match!');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/update_profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ username: username })
+        });
+        
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert('Failed to update username!');
+        }
+    } catch (error) {
+        alert('Error updating username: ' + error);
+    }
+});
+
+emailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('newEmail').value;
+    const confirm = document.getElementById('confirmEmail').value;
+    
+    if (email !== confirm) {
+        alert('Email and confirmation do not match!');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/update_profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email: email })
+        });
+        
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert('Failed to update email!');
+        }
+    } catch (error) {
+        alert('Error updating email: ' + error);
+    }
+});
+
+passwordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const current = document.getElementById('currentPassword').value;
+    const password = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    
+    if (password !== confirm) {
+        alert('Password and confirmation do not match!');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/update_profile', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ password: password })
+        });
+        
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert('Failed to update password!');
+        }
+    } catch (error) {
+        alert('Error updating password: ' + error);
+    }
+});
+
+feedbackForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const subject = document.getElementById('feedbackSubject').value;
+    const message = document.getElementById('feedbackMessage').value;
+    const email = document.getElementById('feedbackEmail').value;
+    
+    try {
+        const response = await fetch('/submit_feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                subject: subject,
+                message: message,
+                contact_email: email
+            })
+        });
+        
+        if (response.ok) {
+            alert('Feedback submitted successfully!');
+            new bootstrap.Modal(document.getElementById('feedbackModal')).hide();
+        } else {
+            alert('Failed to submit feedback!');
+        }
+    } catch (error) {
+        alert('Error submitting feedback: ' + error);
+    }
+});
+</script>
+{% endblock %}

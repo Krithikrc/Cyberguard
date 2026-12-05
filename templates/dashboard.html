@@ -1,0 +1,785 @@
+{% extends "base.html" %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+{% endblock %}
+
+{% block title %}CyberGuard - Threat Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <!-- Main Content Area -->
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">CyberGuard Threat Detection System</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <form id="analyzeForm" class="needs-validation" novalidate>
+                                <div class="mb-3">
+                                    <label for="inputType" class="form-label">Input Type</label>
+                                    <select class="form-select" id="inputType" name="type" required>
+                                        <option value="text">Text</option>
+                                        <option value="url">URL</option>
+                                        <option value="image">Image</option>
+                                        <option value="file">File</option>
+                                        <option value="qrcode">QR Code</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Text Input -->
+                                <div id="textInput" class="mb-3 input-section">
+                                    <label for="textContent" class="form-label">Text Input</label>
+                                    <textarea class="form-control" id="textContent" name="content" rows="3" placeholder="Enter text..." required></textarea>
+                                </div>
+
+                                <!-- URL Input -->
+                                <div id="urlInput" class="mb-3 input-section d-none">
+                                    <label for="urlContent" class="form-label">URL Input</label>
+                                    <input type="url" class="form-control" id="urlContent" name="content" placeholder="Enter URL...">
+                                </div>
+
+                                <!-- Image Input -->
+                                <div id="imageInput" class="mb-3 input-section d-none">
+                                    <label for="imageInputFile" class="form-label">Upload Image</label>
+                                    <input type="file" class="form-control" id="imageInputFile" name="file" accept="image/*">
+                                </div>
+
+                                <!-- QR Code Input -->
+                                <div id="qrcodeInput" class="mb-3 input-section d-none">
+                                    <label for="qrcodeInputFile" class="form-label">Upload QR Code</label>
+                                    <input type="file" class="form-control" id="qrcodeInputFile" name="file" accept="image/*">
+                                </div>
+
+                                <!-- File Input -->
+                                <div id="fileInput" class="mb-3 input-section d-none">
+                                    <label for="fileInputFile" class="form-label">Upload File</label>
+                                    <input type="file" class="form-control" id="fileInputFile" name="file">
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-check me-2"></i>Check Threat
+                                </button>
+                            </form>
+                            <!-- Results Section -->
+                            <div id="analysisResults" class="mt-4"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <!-- Empty column to maintain layout -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Threat Detection History Table -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Threat Detection History</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="threatHistoryTable">
+                            <thead>
+                                <tr>
+                                    <th>Input Type</th>
+                                    <th>Content</th>
+                                    <th>Threat Type</th>
+                                    <th>Confidence</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- History entries will be added dynamically -->
+                            </tbody>
+<script>
+// Chat and FAQ data
+const faqResponses = {
+    'spam': {
+        question: 'What is spam and how can I avoid it?',
+        answer: `Spam refers to unsolicited or unwanted messages sent through email, social media, or other communication channels.
+
+• Never click on suspicious links in emails or messages
+• Use spam filters and email security tools
+• Don't share personal information with unknown senders
+• Report spam messages to your email provider
+• Consider using CyberGuard for advanced spam protection
+• Keep your antivirus software up to date
+• Be cautious of emails asking for personal information`
+    },
+    'malware': {
+        question: 'What is malware and how can I protect myself?',
+        answer: `Malware is malicious software designed to harm your computer or steal information.
+
+• Install and update antivirus software
+• Don't download files from untrusted sources
+• Keep your operating system and applications updated
+• Use strong, unique passwords
+• Enable firewall protection
+• Consider using CyberGuard for real-time malware detection
+• Be cautious of suspicious email attachments`
+    },
+    'phishing': {
+        question: 'What is phishing and how can I recognize it?',
+        answer: `Phishing is a scam where attackers try to steal your information through fake emails or websites.
+
+• Look for HTTPS in website URLs
+• Verify email senders before clicking links
+• Don't share sensitive information unless you're sure
+• Check for spelling and grammar errors
+• Hover over links before clicking them
+• Use CyberGuard's phishing detection features
+• Report suspicious emails to your IT department`
+    },
+    'prank': {
+        question: 'What are common internet pranks and how to avoid them?',
+        answer: `Internet pranks often involve misleading information or fake warnings.
+
+• Verify information before sharing
+• Check multiple sources for confirmation
+• Be cautious of sensational headlines
+• Don't rush into clicking suspicious links
+• Use CyberGuard's content verification tools
+• Report pranks to website administrators
+• Keep your software updated`
+    },
+    'malicious': {
+        question: 'How to identify malicious websites?',
+        answer: `Malicious websites can harm your computer or steal information.
+
+• Look for HTTPS in the URL
+• Check website security certificates
+• Verify website reputation
+• Don't download suspicious files
+• Use CyberGuard's website safety checker
+• Keep your browser updated
+• Be cautious of pop-up windows`
+    },
+    'clickjacking': {
+        question: 'What is clickjacking and how to protect against it?',
+        answer: `Clickjacking tricks users into clicking malicious links by hiding them under legitimate buttons.
+
+• Use browser extensions for protection
+• Be cautious of suspicious pop-ups
+• Verify website URLs before clicking
+• Keep your browser updated
+• Use CyberGuard's clickjacking protection
+• Don't click on suspicious advertisements
+• Enable browser security features`
+    },
+    'clickbait': {
+        question: 'How to identify and avoid clickbait?',
+        answer: `Clickbait uses sensational headlines to trick users into clicking.
+
+• Look for actual content in articles
+• Verify information before sharing
+• Don't rush into clicking sensational headlines
+• Use CyberGuard's content verification
+• Check multiple sources
+• Report suspicious content
+• Be cautious of emotional manipulation`
+    }
+};
+
+// Function to add chat message
+function addChatMessage(message, sender) {
+    const messagesDiv = document.getElementById('chatMessages');
+    if (!messagesDiv) return;
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    
+    const now = new Date();
+    const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    
+    messageDiv.innerHTML = `
+        <div class="message-content ${sender}">
+            <div class="message-text">${message.replace(/\n/g, '<br>')}</div>
+            <div class="message-time">${timeString}</div>
+        </div>
+    `;
+    
+    messagesDiv.appendChild(messageDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Initialize FAQ accordion
+function initializeFAQ() {
+    const faqButtons = document.querySelectorAll('.faq-question');
+    faqButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const question = this.getAttribute('data-question');
+            document.getElementById('chatInput').value = question;
+        });
+    });
+}
+
+// Initialize and load complete threat history
+async function initializeThreatHistory() {
+    try {
+        // First, try to get history from the API
+        let response = await fetch('/threat_history');
+        if (!response.ok) {
+            // Fallback to server-side rendered data if API fails
+            console.warn('API call failed, using server-side data');
+            return; // Server will render the initial data
+        }
+        
+        const data = await response.json();
+        const tbody = document.querySelector('#threatHistory tbody');
+        if (!tbody) return;
+        
+        // Only update if we have new data
+        if (data && data.length > 0) {
+            tbody.innerHTML = ''; // Clear existing rows
+            
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                const contentPreview = item.input_content ? 
+                    (item.input_content.length > 50 ? 
+                     item.input_content.substring(0, 50) + '...' : 
+                     item.input_content) : 
+                    'No content';
+                
+                row.innerHTML = `
+                    <td>${new Date(item.timestamp).toLocaleString()}</td>
+                    <td>${item.input_type || 'N/A'}</td>
+                    <td>${contentPreview}</td>
+                    <td><span class="badge bg-${item.threat_type === 'safe' ? 'success' : 'danger'}">
+                        ${item.threat_type || 'Unknown'}
+                    </span></td>
+                    <td>${Math.round((item.confidence || 0) * 100)}%</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewDetails('${item.id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading threat history:', error);
+    }
+}
+
+// View details of a specific threat
+function viewDetails(threatId) {
+    // In a real app, this would show more details about the threat
+    fetch(`/api/threat-details/${threatId}`)
+        .then(response => response.json())
+        .then(data => {
+            // Show modal with threat details
+            const modal = new bootstrap.Modal(document.getElementById('threatDetailsModal'));
+            const modalBody = document.getElementById('threatDetailsBody');
+            
+            // Format and display the threat details
+            modalBody.innerHTML = `
+                <h5>${data.type} Analysis</h5>
+                <p><strong>Content:</strong> ${data.content}</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-${data.is_safe ? 'success' : 'danger'}">
+                        ${data.is_safe ? 'Safe' : 'Threat'}
+                    </span>
+                </p>
+                <p><strong>Confidence:</strong> ${data.confidence}%</p>
+                <p><strong>Analyzed at:</strong> ${new Date(data.timestamp).toLocaleString()}</p>
+                ${data.details ? `<div class="mt-3"><h6>Analysis Details:</h6><pre>${JSON.stringify(data.details, null, 2)}</pre></div>` : ''}
+            `;
+            
+            modal.show();
+        })
+        .catch(error => {
+            console.error('Error fetching threat details:', error);
+            alert('Failed to load threat details. Please try again.');
+        });
+}
+
+// Handle input type change
+function handleInputTypeChange(value) {
+    // Hide all input sections
+    const inputSections = document.querySelectorAll('.input-section');
+    inputSections.forEach(section => section.classList.add('d-none'));
+    
+    // Show selected input section
+    const targetInput = document.getElementById(value + 'Input');
+    if (targetInput) {
+        targetInput.classList.remove('d-none');
+    }
+    
+    // Reset form validation and clear any previous inputs
+    const analyzeForm = document.getElementById('analyzeForm');
+    if (analyzeForm) {
+        analyzeForm.classList.remove('was-validated');
+        
+        // Clear all input fields when switching types
+        const allInputs = analyzeForm.querySelectorAll('input[type="text"], input[type="url"], textarea, input[type="file"]');
+        allInputs.forEach(input => {
+            if (input.type === 'file') {
+                input.value = ''; // Clear file input
+            } else {
+                input.value = ''; // Clear text/url inputs
+            }
+        });
+    }
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize components
+    initializeFAQ();
+    initializeThreatHistory();
+    
+    // Set up chat form submission
+    const chatForm = document.getElementById('chatForm');
+    if (chatForm) {
+        chatForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            if (input && input.value.trim()) {
+                handleChatMessage(input.value.trim());
+            }
+        });
+    }
+    
+    // Set up input type change handler
+    const inputType = document.getElementById('inputType');
+    if (inputType) {
+        inputType.addEventListener('change', function() {
+            handleInputTypeChange(this.value);
+        });
+    }
+    
+    // Set up form submission handler
+    const analyzeForm = document.getElementById('analyzeForm');
+    if (analyzeForm) {
+        analyzeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const inputType = document.getElementById('inputType').value;
+            const formData = new FormData();
+            
+            // Get content based on input type
+            if (inputType === 'url') {
+                formData.append('type', 'url');
+                formData.append('content', document.getElementById('urlContent').value.trim());
+            } else if (inputType === 'text') {
+                formData.append('type', 'text');
+                formData.append('content', document.getElementById('textContent').value.trim());
+            } else if (inputType === 'file' || inputType === 'image' || inputType === 'qrcode') {
+                const fileInput = document.querySelector(`#${inputType}InputFile`);
+                if (fileInput && fileInput.files.length > 0) {
+                    formData.append('type', inputType);
+                    formData.append('file', fileInput.files[0]);
+                } else {
+                    alert('Please select a file');
+                    return;
+                }
+            }
+            
+            if (formData.get('type') === 'url' && !formData.get('content')) {
+                alert('Please enter a URL');
+                return;
+            }
+            
+            // Show loading
+            const resultsDiv = document.getElementById('analysisResults');
+            resultsDiv.innerHTML = '<div class="alert alert-info">Analyzing... Please wait.</div>';
+            
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                // Update UI with results
+                const isThreat = result.threat_type !== 'safe';
+                const confidence = Math.round(result.details?.confidence * 100 || 0);
+                
+                let detailsHtml = '';
+                if (result.details?.reasons) {
+                    detailsHtml = '<ul>' +
+                        result.details.reasons.map(reason => `<li>${reason}</li>`).join('') +
+                        '</ul>';
+                }
+                
+                // Display image with detected regions
+                let textDisplay = '';
+                if (inputType === 'image' && result.details?.local_analysis?.content?.image_with_boxes) {
+                    const textContent = result.details.local_analysis.content;
+                    const analysis = result.details.local_analysis;
+                    
+                    // Create image display with regions
+                    textDisplay = `
+                        <div class="mt-3">
+                            <div class="row">
+                                <!-- Original Image Column -->
+                                <div class="col-md-6">
+                                    <div class="card mb-3">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Input Image</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="text-center">
+                                                <img src="data:image/png;base64,${textContent.image_with_boxes}" 
+                                                     class="img-fluid" 
+                                                     alt="Input Image">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Analysis Results Column -->
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Analysis Results</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="alert ${analysis.is_safe ? 'alert-success' : 'alert-warning'}">
+                                                <strong>Analysis Result:</strong> ${analysis.is_safe ? 'Safe' : 'Potential Threat Detected'}
+                                                <br>
+                                                <strong>Confidence:</strong> ${analysis.text_features.confidence * 100}%
+                                            </div>
+                                            
+                                            ${analysis.reasons.length > 0 ? `
+                                                <div class="alert alert-info">
+                                                    <h6>Reasons:</h6>
+                                                    <ul>
+                                                        ${analysis.reasons.map(reason => `<li>${reason}</li>`).join('')}
+                                                    </ul>
+                                                </div>
+                                            ` : ''}
+
+                                            ${analysis.extracted_text ? `
+                                                <div class="mt-3">
+                                                    <h6>Extracted Text:</h6>
+                                                    <div class="bg-light p-3 rounded">
+                                                        <pre class="mb-0">${analysis.extracted_text}</pre>
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+
+                                            ${textContent.text_regions && textContent.text_regions.length > 0 ? `
+                                                <div class="mt-3">
+                                                    <h6>Text Regions:</h6>
+                                                    <p>Total Regions Found: ${textContent.text_regions.length}</p>
+                                                    ${textContent.text_regions.map(region => `
+                                                        <div class="region-info">
+                                                            <div class="region-coords">
+                                                                <span class="badge bg-success">Region ${region.x},${region.y}</span>
+                                                                <span class="badge bg-info">Size: ${region.width}x${region.height}</span>
+                                                                <span class="badge bg-primary">Area: ${region.area}px²</span>
+                                                            </div>
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                        <div class="card-footer">
+                                            <p class="mb-0">Analysis Details:</p>
+                                            <ul class="list-unstyled">
+                                                <li>Text Detected: ${textContent.has_text ? 'Yes' : 'No'}</li>
+                                                <li>Number of Regions: ${textContent.text_regions.length}</li>
+                                                <li>Image Format: ${textContent.format}</li>
+                                                <li>Image Size: ${textContent.size[0]}x${textContent.size[1]}px</li>
+                                                <li>File Size: ${(textContent.file_size / 1024).toFixed(2)} KB</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                resultsDiv.innerHTML = `
+                    <div class="alert ${isThreat ? 'alert-danger' : 'alert-success'}">
+                        <h4 class="alert-heading">
+                            ${isThreat ? '⚠️ Potential Threat Detected!' : '✅ No Threats Found'}
+                            <small class="float-end">Confidence: ${confidence}%</small>
+                        </h4>
+                        <p class="mb-1">Type: ${result.threat_type || 'Unknown'}</p>
+                        ${detailsHtml}
+                        ${result.details?.analysis ? `<p class="mb-0">${result.details.analysis}</p>` : ''}
+                        ${textDisplay}
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Analysis error:', error);
+                resultsDiv.innerHTML = `
+                    <div class="alert alert-danger">
+                        <h4 class="alert-heading">Error</h4>
+                        <p>Failed to analyze content: ${error.message}</p>
+                    </div>
+                `;
+                if (resultsDiv) {
+                    resultsDiv.innerHTML = `
+                        <div class="alert alert-warning">
+                            <h4 class="alert-heading">Error</h4>
+                            <p>An error occurred while analyzing the content. Please try again.</p>
+                            <p class="mb-0 small text-muted">${error.message}</p>
+                        </div>
+                    `;
+                }
+            } finally {
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        });
+    }
+});
+
+// Function to handle chat message
+function handleChatMessage(message) {
+    // Add user message
+    addChatMessage(message, 'user');
+    
+    // Clear input
+    document.getElementById('chatInput').value = '';
+    
+    try {
+        // Check for FAQ keywords
+        const keywords = Object.keys(faqResponses);
+        const matchedKeywords = keywords.filter(keyword => 
+            message.toLowerCase().includes(keyword)
+        );
+
+        if (matchedKeywords.length > 0) {
+            // Show FAQ answer
+            const answer = faqResponses[matchedKeywords[0]].answer;
+            addChatMessage(answer, 'bot');
+        } else {
+            // Show general response
+            const generalResponse = `
+                I'm here to help with cybersecurity questions! Ask about:
+                • Spam protection
+                • Malware detection
+                • Phishing prevention
+                • Internet safety
+                • Clickjacking protection
+                • Clickbait identification
+                
+                Or try our CyberGuard threat detection system above!
+            `;
+            addChatMessage(generalResponse, 'bot');
+        }
+    } catch (error) {
+        console.error('Chat error:', error);
+        addChatMessage('Sorry, I encountered an error. Please try again.', 'bot');
+    }
+}
+
+// Load recent threats
+async function loadRecentThreats() {
+    try {
+        const response = await fetch('/api/threats/recent');
+        const threats = await response.json();
+        
+        const tbody = document.getElementById('recentThreats');
+        if (!threats || threats.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center">No threat history found</td>
+                </tr>`;
+            return;
+        }
+        
+        tbody.innerHTML = threats.map(threat => `
+            <tr style="cursor: pointer;" onclick="showThreatDetails('${threat.id}')">
+                <td>
+                    <span class="badge bg-${threat.threat_type === 'safe' ? 'success' : 'danger'}">
+                        ${threat.input_type}
+                    </span>
+                </td>
+                <td>
+                    ${threat.input_type === 'file' 
+                        ? `<i class="fas fa-file-alt me-1"></i>${threat.input_content ? threat.input_content.split('/').pop() : 'File'}` 
+                        : threat.input_type === 'image' 
+                            ? '<i class="fas fa-image me-1"></i>Image' 
+                            : threat.input_content 
+                                ? `${threat.input_content.substring(0, 30)}${threat.input_content.length > 30 ? '...' : ''}` 
+                                : 'No content'}
+                </td>
+                <td>
+                    <span class="badge bg-${threat.threat_type === 'safe' ? 'success' : 'danger'}">
+                        ${threat.threat_type}
+                    </span>
+                </td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar ${threat.confidence > 70 ? 'bg-danger' : threat.confidence > 30 ? 'bg-warning' : 'bg-success'}" 
+                             role="progressbar" 
+                             style="width: ${(threat.confidence || 0) * 100}%"
+                             aria-valuenow="${(threat.confidence || 0) * 100}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                            ${Math.round((threat.confidence || 0) * 100)}%
+                        </div>
+                    </div>
+                </td>
+                <td>${new Date(threat.timestamp).toLocaleString()}</td>
+            </tr>`).join('');
+    } catch (error) {
+        console.error('Error loading threat history:', error);
+        document.getElementById('recentThreats').innerHTML = `
+            <tr>
+                <td colspan="5" class="text-center text-danger">Error loading threat history</td>
+            </tr>`;
+    }
+}
+
+// Show threat details in modal
+async function showThreatDetails(threatId) {
+    try {
+        const response = await fetch(`/api/threats/${threatId}`);
+        const threat = await response.json();
+        
+        const modalContent = `
+            <div class="mb-3">
+                <h6>Input Type:</h6>
+                <p>${threat.input_type}</p>
+            </div>
+            <div class="mb-3">
+                <h6>Content:</h6>
+                <p class="bg-light p-2 rounded">${threat.input_content || 'No content'}</p>
+            </div>
+            <div class="mb-3">
+                <h6>Threat Type:</h6>
+                <span class="badge bg-${threat.threat_type === 'safe' ? 'success' : 'danger'}">
+                    ${threat.threat_type}
+                </span>
+            </div>
+            <div class="mb-3">
+                <h6>Confidence:</h6>
+                <div class="progress" style="height: 25px;">
+                    <div class="progress-bar ${threat.confidence > 70 ? 'bg-danger' : threat.confidence > 30 ? 'bg-warning' : 'bg-success'}" 
+                         role="progressbar" 
+                         style="width: ${(threat.confidence || 0) * 100}%"
+                         aria-valuenow="${(threat.confidence || 0) * 100}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="100">
+                        ${Math.round((threat.confidence || 0) * 100)}%
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <h6>Timestamp:</h6>
+                <p>${new Date(threat.timestamp).toLocaleString()}</p>
+            </div>`;
+            
+        document.getElementById('threatDetailsContent').innerHTML = modalContent;
+        const modal = new bootstrap.Modal(document.getElementById('threatDetailsModal'));
+        modal.show();
+    } catch (error) {
+        console.error('Error loading threat details:', error);
+        document.getElementById('threatDetailsContent').innerHTML = `
+            <div class="alert alert-danger">
+                Error loading threat details. Please try again later.
+            </div>`;
+    }
+}
+
+// Load recent chat history on page load
+window.addEventListener('load', async function() {
+    // Load recent threats when the page loads
+    loadRecentThreats();
+    try {
+        const response = await fetch('/recent_chats');
+        const data = await response.json();
+        
+        if (data.chats) {
+            const messagesDiv = document.getElementById('chatMessages');
+            if (!messagesDiv) return;
+            
+            data.chats.forEach(chat => {
+                addChatMessage(chat.message, chat.sender);
+            });
+        }
+    } catch (error) {
+        console.error('Error loading chat history:', error);
+    }
+});
+</script>
+
+<!-- Threat Details Modal -->
+<div class="modal fade" id="threatDetailsModal" tabindex="-1" aria-labelledby="threatDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="threatDetailsModalLabel">Threat Analysis Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="threatDetailsBody">
+                <!-- Content will be loaded dynamically -->
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading threat details...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="exportThreatDetails">
+                    <i class="fas fa-download me-1"></i> Export as PDF
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Threat History Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card animate__animated animate__fadeIn">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">Recent Threat History</h3>
+                    <div class="btn-group">
+                        <a href="/threat_history" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-history me-1"></i>View Full History
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Input Type</th>
+                                    <th>Content</th>
+                                    <th>Threat Type</th>
+                                    <th>Confidence</th>
+                                    <th>Timestamp</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentThreats">
+                                <!-- Recent threats will be loaded here via JavaScript -->
+                                <tr>
+                                    <td colspan="5" class="text-center">Loading threat history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="modal-body" id="threatDetailsContent">
+                Loading threat details...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

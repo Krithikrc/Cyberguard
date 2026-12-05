@@ -1,0 +1,47 @@
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Package build artifacts
+*.egg-info/
+wheels/
+build/
+dist/
+
+# Local database and instance files
+instance/
+*.sqlite3
+
+# Temporary files
+temp/
+*.log
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Local database files
+*.db
+*.db.backup
+*.sqlite3
+
+# Installer files
+*.exe
+
+# Generated test output
+test_output*.txt
+test_results*.txt
+test_simple_output.txt

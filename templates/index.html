@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">CyberGuard Threat Detection System</h3>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4>Welcome to CyberGuard</h4>
+                        <p class="lead">Your comprehensive threat detection platform</p>
+                        <div class="mt-4">
+                            {% if not current_user.is_authenticated %}
+                            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">Login</a>
+                            <a href="{{ url_for('register') }}" class="btn btn-secondary btn-lg ms-3">Register</a>
+                            {% else %}
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Go to Dashboard</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

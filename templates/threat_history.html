@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Security Check History - CyberGuard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Security Check History</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <i class="fas fa-shield-alt me-2"></i>Recent Security Checks
+        </div>
+        <div class="card-body">
+            {% if checks %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Content Preview</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for check in checks %}
+                            <tr {% if check.status == 'threat' -%}
+                                    class="table-danger"
+                                {%- else -%}
+                                    class="table-success"
+                                {%- endif %}>
+                                <td>{{ check.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                <td>{{ check.input_type|title }}</td>
+                                <td>
+                                    {% if check.status == 'threat' %}
+                                        <span class="badge bg-danger">Threat Detected</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Safe</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ check.input_content|truncate(100) if check.input_content else 'N/A' }}</td>
+                                <td>
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-primary" 
+                                            onclick="showDetails({{ check.id }});">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Details Modal -->
+                            <div class="modal fade" id="detailsModal{{ check.id }}" tabindex="-1" 
+                                 aria-labelledby="detailsModalLabel{{ check.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title" id="detailsModalLabel{{ check.id }}">
+                                                Check Details - {{ check.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 fw-bold">Status:</div>
+                                                <div class="col-md-8">
+                                                    {% if check.status == 'threat' %}
+                                                        <span class="badge bg-danger">Threat Detected</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">Safe</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 fw-bold">Type:</div>
+                                                <div class="col-md-8">{{ check.input_type|title }}</div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 fw-bold">Checked On:</div>
+                                                <div class="col-md-8">{{ check.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                                            </div>
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 fw-bold">Content:</div>
+                                                <div class="col-md-8">
+                                                    <div class="bg-light p-2 rounded">
+                                                        <pre class="mb-0">{{ check.input_content|e if check.input_content else 'N/A' }}</pre>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% if check.threat_details %}
+                                            <div class="row mb-3">
+                                                <div class="col-md-4 fw-bold">Analysis:</div>
+                                                <div class="col-md-8">
+                                                    <div class="bg-light p-2 rounded">
+                                                        <pre class="mb-0">{{ check.threat_details|e }}</pre>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('threat_history', page=pagination.prev_num) }}" aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {% if page_num == pagination.page %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('threat_history', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('threat_history', page=pagination.next_num) }}" aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>No security checks found.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function showDetails(checkId) {
+    var modal = new bootstrap.Modal(document.getElementById('detailsModal' + checkId));
+    modal.show();
+}
+</script>
+{% endblock %}
