@@ -1,146 +1,150 @@
-# CyberGuard - Advanced Threat Detection System
+# CyberGuard
 
-CyberGuard is an advanced threat detection system that helps users analyze potential threats in various forms of content including text, URLs, files, images, and QR codes. It provides comprehensive threat analysis and maintains a history of detected threats for registered users.
+A web-based application for analyzing potential security threats in text, URLs, files, images, and QR codes.
+
+## Overview
+
+CyberGuard is a Python-based web application designed to help users analyze different types of content for potential security threats. It provides a web interface for submitting content and viewing analysis results.
+
+The application includes user authentication, threat analysis components, a dashboard, and threat history functionality.
+
+Developed as an academic project during the third year of B.Tech in Computer Science and Engineering.
 
 ## Features
 
-- Multi-format threat detection (text, URL, file, image, QR code)
-- Advanced threat analysis with VirusTotal integration
-- User authentication and profile management
-- Threat history tracking for registered users
-- Chat support with AI-powered responses
-- FAQ system
-- Day/Night theme support
-- Modern and responsive UI
-- Comprehensive internet search and content analysis
-- Machine learning-based threat detection
-- Detailed threat history with automatic updates
+- **User Authentication:** Registration and login functionality.
+- **Text Analysis:** Analyze text for potentially suspicious content.
+- **URL Analysis:** Analyze URLs for potential security threats.
+- **File Analysis:** Submit files for threat analysis.
+- **Image Analysis:** Analyze images using image-processing and classification components.
+- **QR Code Analysis:** Support for QR code analysis.
+- **Threat History:** Access recorded threat analysis results.
+- **Dashboard:** A central interface for accessing application functionality.
+- **FAQ Support:** Frequently asked questions and support information.
+
+## Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Backend | Python, Flask |
+| Frontend | HTML, CSS, JavaScript |
+| Database / ORM | SQLAlchemy |
+| Machine Learning | Scikit-learn |
+| External Security Service | VirusTotal API |
+
+## Application Screenshots
+
+Screenshots of the application will be added here.
+
+## Project Structure
+
+```text
+CyberGuard/
+│
+├── app.py
+├── app_new.py
+├── requirements.txt
+├── setup.py
+│
+├── models/
+│   ├── safe_analyzer.py
+│   ├── threat_analyzer.py
+│   └── threat_patterns.py
+│
+├── utils/
+│   ├── content_extractor.py
+│   └── domain_analyzer.py
+│
+├── templates/
+│   ├── base.html
+│   ├── index.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── profile.html
+│   └── ...
+│
+├── static/
+│   ├── css/
+│   └── js/
+│
+└── migrations/
+```
 
 ## Requirements
 
 - Python 3.8 or higher
-- pip (Python package manager)
-- Git (for cloning repository)
+- pip
+- Git
 
-## Setup Instructions
+## Installation and Setup
 
-1. Clone the repository:
+### 1. Clone the repository
+
 ```bash
-git clone https://github.com/yourusername/cyberguard.git
-cd cyberguard
+git clone https://github.com/Krithikrc/Cyberguard.git
+cd Cyberguard
 ```
 
-2. Create a virtual environment (recommended):
+### 2. Create a virtual environment
+
 ```bash
 python -m venv venv
 ```
 
-3. Activate the virtual environment:
-- On Windows:
+### 3. Activate the virtual environment
+
+**Windows:**
+
 ```bash
 venv\Scripts\activate
 ```
-- On Unix or MacOS:
+
+**Linux / macOS:**
+
 ```bash
 source venv/bin/activate
 ```
 
-4. Install project dependencies:
+### 4. Install dependencies
+
 ```bash
 pip install -r requirements.txt
 ```
 
-5. Set up environment variables:
-Create a `.env` file in the root directory with the following content:
-```
-FLASK_APP=app.py
-FLASK_ENV=development
-SECRET_KEY=your-secret-key-here
-VIRUSTOTAL_API=your_virustotal_api_key
-GEMINI_API=your_gemini_api_key
-```
+### 5. Configure environment variables
 
-6. Initialize the database:
+Create a `.env` file in the project root directory and configure the required API credentials.
+
+Refer to `.env.example` for the configuration template.
+
+Do not upload your `.env` file or actual API keys to GitHub.
+
+### 6. Run the application
+
 ```bash
-flask db init
-flask db migrate
-flask db upgrade
+python app.py
 ```
 
-7. Run the application:
-```bash
-flask run
-```
-
-The application will be available at `http://localhost:5000`
-
-## Project Structure
-
-```
-cyberguard/
-├── app.py              # Main application file
-├── requirements.txt    # Project dependencies
-├── .env                # Environment variables
-├── models/            # Machine learning models
-│   └── threat_analyzer.py
-├── static/
-│   ├── css/
-│   │   └── style.css  # Custom styles
-│   └── js/
-│       ├── main.js    # Client-side JavaScript
-│       └── chat.js    # Chat support JavaScript
-├── templates/         # HTML templates
-│   ├── base.html      # Base template
-│   ├── dashboard.html # Main dashboard
-│   ├── login.html     # Login page
-│   ├── register.html  # Registration page
-│   └── profile.html   # User profile page
-└── migrations/        # Database migrations
-```
+Open the local address displayed in the terminal to access the application.
 
 ## Usage
 
-1. Visit the application homepage
-2. Register or login to access full features
-3. Use the threat detection system to analyze content
-4. View threat history in the dashboard
-5. Use chat support for questions and assistance
-6. Manage your profile settings
+1. Open the application in your browser.
+2. Register or log in.
+3. Access the available threat analysis functionality.
+4. Submit supported content for analysis.
+5. Review the analysis results and available threat history.
 
-## Security Notes
+## Limitations
 
-- All user data is encrypted
-- API keys are securely stored in environment variables
-- Input validation is implemented to prevent injection attacks
-- Secure password hashing is used for authentication
-- Comprehensive threat detection with ML models
-- Automatic threat history updates
+- Analysis results depend on the detection methods and data available to the application.
+- External API-based functionality requires valid API credentials and internet connectivity.
+- Detection results should be treated as indicators rather than a guarantee that content is safe or malicious.
 
-## Troubleshooting
+## Future Improvements
 
-1. If you encounter database errors:
-```bash
-flask db upgrade
-```
-
-2. If you encounter API key errors:
-- Check your `.env` file for correct API keys
-- Verify API keys are not expired
-- Check API rate limits
-
-3. If you encounter installation errors:
-- Ensure Python 3.8 or higher is installed
-- Use a virtual environment
-- Install dependencies one by one to identify problematic packages
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a new Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details
+- Improve threat detection methods.
+- Expand supported threat analysis capabilities.
+- Improve analysis reporting and result presentation.
+- Enhance application usability and interface design.
